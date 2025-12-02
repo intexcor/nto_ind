@@ -10,7 +10,7 @@ import pandas as pd
 import torch
 from sklearn.feature_extraction.text import TfidfVectorizer
 from tqdm import tqdm
-from transformers import AutoModel, AutoTokenizer
+from transformers import T5EncoderModel, AutoTokenizer
 
 from . import config, constants
 
@@ -186,7 +186,7 @@ def add_bert_features(df: pd.DataFrame, _train_df: pd.DataFrame, descriptions_df
 
         # Load tokenizer and model
         tokenizer = AutoTokenizer.from_pretrained(config.BERT_MODEL_NAME)
-        model = AutoModel.from_pretrained(config.BERT_MODEL_NAME)
+        model = T5EncoderModel.from_pretrained(config.BERT_MODEL_NAME)
         model.to(config.BERT_DEVICE)
         model.eval()
 
@@ -210,6 +210,7 @@ def add_bert_features(df: pd.DataFrame, _train_df: pd.DataFrame, descriptions_df
                 start_idx = batch_idx * config.BERT_BATCH_SIZE
                 end_idx = min(start_idx + config.BERT_BATCH_SIZE, len(descriptions))
                 batch_descriptions = descriptions[start_idx:end_idx]
+                # batch_descriptions = [f"categorize_sentiment: {description}" for description in batch_descriptions]
                 batch_book_ids = book_ids[start_idx:end_idx]
 
                 # Tokenize batch
